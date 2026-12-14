@@ -1,0 +1,15 @@
+{
+  "name": "3DADI Pro",
+  "short_name": "3DADI Pro",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
