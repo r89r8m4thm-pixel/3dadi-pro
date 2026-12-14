@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>3DADI Pro — محاكي الطبلون التفاعلي</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: #101622;
+    --panel-2: #161f30;
+    --border: rgba(255,255,255,0.12);
+    --text: #f3f6fc;
+    --muted: #9aa7bd;
+    --accent: #38bdf8;
+    --accent-2: #f97316;
+    --good: #22c55e;
+    --warn: #eab308;
+    --danger: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #131d31 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    min-height: 100vh;
+    padding: 14px;
+  }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .topbar {
+    background: rgba(16, 22, 34, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: #fff;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+
+  .brand-sub {
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-top: 2px;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  select, button, input[type="range"], input[type="color"] {
+    font-family: inherit;
+  }
+
+  select, .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: 0.18s ease;
+  }
+
+  select:hover, .btn:hover {
+    border-color: var(--accent);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0284c7);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .cluster-shell {
+    background: linear-gradient(180deg, #0b0f17 0%, #06080d 100%);
+    border: 2px solid rgba(255,255,255,0.14);
+    border-radius: 28px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 36px rgba(56, 189, 248, 0.08);
+  }
+
+  .warnings-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .warn-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    color: #64748b;
+    transition: 0.2s;
+  }
+
+  .warn-pill.active.red {
+    color: #fecaca;
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.7);
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+  }
+
+  .warn-pill.active.yellow {
+    color: #fef08a;
+    background: rgba(234, 179, 8, 0.2);
+    border-color: rgba(234, 179, 8, 0.65);
+    box-shadow: 0 0 14px rgba(234, 179, 8, 0.3);
+  }
+
+  .warn-pill.active.green {
+    color: #bbf7d0;
+    background: rgba(34, 197, 94, 0.2);
+    border-color: rgba(34, 197, 94, 0.65);
+  }
+
+  .gauges-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .gauges-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .dial-card {
+    background: radial-gradient(circle at center, rgba(255,255,255,0.04), rgba(8,12,20,0.95));
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+  }
+
+  .dial-title {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  canvas {
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .digital-readout {
+    margin-top: 6px;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+
+  .unit {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .center-pod {
+    background: rgba(14, 21, 34, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .car-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+
+  .car-name {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .gear-box {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 18px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    min-width: 54px;
+    text-align: center;
+  }
+
+  .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .mini-stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 9px;
+    text-align: center;
+  }
+
+  .mini-stat small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .mini-stat strong {
+    font-size: 14px;
+  }
+
+  .pedals-panel, .customizer-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+  }
+
+  .section-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .field {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .field label {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .field input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .toggle-chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-align: right;
+  }
+
+  .toggle-chip.on {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.16);
+    color: #e0f2fe;
+    font-weight: 700;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">3DADI PRO</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;">محاكي الطبلون والعدادات التفاعلي</div>
+        <div class="brand-sub">10 سيارات • تخصيص فوري • يعمل في Safari</div>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <select id="carSelect" aria-label="اختر السيارة"></select>
+      <button class="btn btn-primary" id="toggleCustomBtn" type="button">تعديل تفاصيل الطبلون</button>
+      <button class="btn" id="engineBtn" type="button">تشغيل / إطفاء المحرك</button>
+    </div>
+  </div>
+
+  <div class="cluster-shell" id="clusterShell">
+    <div class="warnings-bar" id="warningsBar">
+      <span class="warn-pill red" id="w-abs">ABS</span>
+      <span class="warn-pill red" id="w-brake">BRAKE</span>
+      <span class="warn-pill yellow" id="w-check">CHECK ENGINE</span>
+      <span class="warn-pill yellow" id="w-fuel">LOW FUEL</span>
+      <span class="warn-pill green" id="w-eco">ECO</span>
+      <span class="warn-pill green" id="w-cruise">CRUISE</span>
+    </div>
+
+    <div class="gauges-grid">
+      <div class="dial-card">
+        <div class="dial-title">عداد دورات المحرك (RPM × 1000)</div>
+        <canvas id="rpmCanvas" width="250" height="170"></canvas>
+        <div class="digital-readout" id="rpmText">0.0</div>
+        <div class="unit">RPM</div>
+      </div>
+
+      <div class="center-pod">
+        <div class="car-banner">
+          <div>
+            <div class="car-name" id="activeCarName">لاندكروزر 2021 VXR</div>
+            <div style="font-size:12px;color:var(--muted);" id="activeCarSpec">V8 • أوتوماتيك 8 سرعات</div>
+          </div>
+          <div class="gear-box" id="gearDisplay">P</div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <small>حرارة المحرك</small>
+            <strong id="tempDisplay">90°C</strong>
+          </div>
+          <div class="mini-stat">
+            <small>مستوى الوقود</small>
+            <strong id="fuelDisplay">78%</strong>
+          </div>
+          <div class="mini-stat">
+            <small>الممشى الكلي</small>
+            <strong id="odoDisplay">42,810 km</strong>
+          </div>
+        </div>
+
+        <div class="controls-row" style="justify-content:center;">
+          <button class="btn" type="button" onclick="setGear('P')">P</button>
+          <button class="btn" type="button" onclick="setGear('R')">R</button>
+          <button class="btn" type="button" onclick="setGear('N')">N</button>
+          <button class="btn" type="button" onclick="setGear('D')">D</button>
+          <button class="btn" type="button" onclick="shiftManual(-1)">-</button>
+          <button class="btn" type="button" onclick="shiftManual(1)">+</button>
+        </div>
+      </div>
+
+      <div class="dial-card">
+        <div class="dial-title">عداد السرعة</div>
+        <canvas id="speedCanvas" width="250" height="170"></canvas>
+        <div class="digital-readout" id="speedText">0</div>
+        <div class="unit">KM/H</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pedals-panel">
+    <div class="section-title">
+      <span>التحكم الفوري بالقيادة</span>
+      <span style="font-size:12px;color:var(--muted);">حرّك البنزين أو الفرامل لمشاهدة استجابة العدادات</span>
+    </div>
+    <div class="sliders-grid">
+      <div class="field">
+        <label><span>دواسة البنزين (Throttle)</span><span id="throttleVal">0%</span></label>
+        <input type="range" id="throttleInput" min="0" max="100" value="0" />
+      </div>
+      <div class="field">
+        <label><span>دواسة الفرامل (Brake)</span><span id="brakeVal">0%</span></label>
+        <input type="range" id="brakeInput" min="0" max="100" value="0" />
+      </div>
+    </div>
+  </div>
+
+  <div class="customizer-panel hidden" id="customizerPanel">
+    <div class="section-title">
+      <span>تخصيص تفاصيل الطبلون للسيارة الحالية</span>
+      <div class="controls-row">
+        <button class="btn btn-primary" type="button" onclick="saveCurrentCarConfig()">حفظ التعديلات</button>
+        <button class="btn btn-danger" type="button" onclick="resetCurrentCarConfig()">استعادة الافتراضي</button>
+      </div>
+    </div>
+
+    <div class="sliders-grid">
+      <div class="field">
+        <label><span>لون الإضاءة الأساسي</span></label>
+        <input type="color" id="accentColorInput" value="#38bdf8" style="width:100%;height:36px;border:none;background:transparent;" />
+      </div>
+      <div class="field">
+        <label><span>أقصى سرعة في العداد</span><span id="maxSpeedVal">260 km/h</span></label>
+        <input type="range" id="maxSpeedInput" min="180" max="340" step="10" value="260" />
+      </div>
+      <div class="field">
+        <label><span>مستوى الوقود (%)</span><span id="fuelSetVal">78%</span></label>
+        <input type="range" id="fuelSetInput" min="5" max="100" value="78" />
+      </div>
+      <div class="field">
+        <label><span>حرارة المحرك (°C)</span><span id="tempSetVal">90°C</span></label>
+        <input type="range" id="tempSetInput" min="60" max="125" value="90" />
+      </div>
+    </div>
+
+    <div class="toggle-grid" id="warningToggles"></div>
+  </div>
+
+  <div class="footer-note">3DADI Pro • إصدار الويب التفاعلي</div>
+</div>
+
+<script>
+  const CARS = [
+    { id: "lc2021", name: "لاندكروزر 2021 VXR", spec: "V8 5.7L • أوتوماتيك 8 سرعات", accent: "#38bdf8", maxSpeed: 240, maxRpm: 7, fuel: 78, temp: 90, odo: 42810, warnings: { eco: true } },
+    { id: "lc2014", name: "لاندكروزر 2014 GXR", spec: "V8 4.6L • أوتوماتيك 6 سرعات", accent: "#22c55e", maxSpeed: 220, maxRpm: 7, fuel: 65, temp: 88, odo: 118400, warnings: {} },
+    { id: "lx570", name: "لكزس LX 570 سبورت", spec: "V8 5.7L • Optitron فاخر", accent: "#f59e0b", maxSpeed: 260, maxRpm: 7, fuel: 84, temp: 91, odo: 29450, warnings: { cruise: true } },
+    { id: "patrol", name: "نيسان باترول بلاتينيوم", spec: "V8 5.6L • 7 سرعات", accent: "#60a5fa", maxSpeed: 260, maxRpm: 7, fuel: 52, temp: 92, odo: 64120, warnings: {} },
+    { id: "camry", name: "تويوتا كامري سبورت", spec: "2.5L • أوتوماتيك 8 سرعات", accent: "#ef4444", maxSpeed: 240, maxRpm: 8, fuel: 71, temp: 89, odo: 51200, warnings: { eco: true } },
+    { id: "k5", name: "كيا K5 GT-Line", spec: "2.5L Turbo • رقمي بالكامل", accent: "#f97316", maxSpeed: 260, maxRpm: 8, fuel: 60, temp: 90, odo: 19800, warnings: {} },
+    { id: "sonata", name: "هيونداي سوناتا N-Line", spec: "2.5L Turbo • 8 سرعات", accent: "#a855f7", maxSpeed: 260, maxRpm: 8, fuel: 88, temp: 87, odo: 14300, warnings: {} },
+    { id: "tahoe", name: "تاهو Z71", spec: "V8 5.3L • 10 سرعات", accent: "#eab308", maxSpeed: 220, maxRpm: 7, fuel: 44, temp: 94, odo: 73900, warnings: {} },
+    { id: "hilux", name: "هايلكس غمارتين GR", spec: "4.0L V6 • دفع رباعي", accent: "#ef4444", maxSpeed: 220, maxRpm: 7, fuel: 92, temp: 90, odo: 33150, warnings: {} },
+    { id: "supra", name: "تويوتا سوبرا GR", spec: "3.0L Inline-6 Turbo", accent: "#fb7185", maxSpeed: 280, maxRpm: 8, fuel: 76, temp: 93, odo: 9400, warnings: { cruise: true } }
+  ];
+
+  const WARN_ITEMS = [
+    { key: "abs", label: "ABS" },
+    { key: "brake", label: "BRAKE" },
+    { key: "check", label: "CHECK ENGINE" },
+    { key: "fuel", label: "LOW FUEL" },
+    { key: "eco", label: "ECO" },
+    { key: "cruise", label: "CRUISE" }
+  ];
+
+  const STORAGE_KEY = "3dadi_pro_configs_v1";
+  let savedConfigs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+  let state = {
+    carIndex: 0,
+    engineOn: true,
+    gear: "P",
+    manualGear: 1,
+    speed: 0,
+    rpm: 0,
+    throttle: 0,
+    brake: 0,
+    accent: "#38bdf8",
+    maxSpeed: 260,
+    maxRpm: 7,
+    fuel: 78,
+    temp: 90,
+    odo: 42810,
+    warnings: {}
+  };
+
+  const carSelect = document.getElementById("carSelect");
+  const customizerPanel = document.getElementById("customizerPanel");
+  const toggleCustomBtn = document.getElementById("toggleCustomBtn");
+  const engineBtn = document.getElementById("engineBtn");
+  const throttleInput = document.getElementById("throttleInput");
+  const brakeInput = document.getElementById("brakeInput");
+  const accentColorInput = document.getElementById("accentColorInput");
+  const maxSpeedInput = document.getElementById("maxSpeedInput");
+  const fuelSetInput = document.getElementById("fuelSetInput");
+  const tempSetInput = document.getElementById("tempSetInput");
+
+  function initCarsDropdown() {
+    carSelect.innerHTML = "";
+    CARS.forEach((car, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = car.name;
+      carSelect.appendChild(opt);
+    });
+  }
+
+  function loadCar(idx) {
+    state.carIndex = idx;
+    const base = CARS[idx];
+    const custom = savedConfigs[base.id] || {};
+
+    state.accent = custom.accent || base.accent;
+    state.maxSpeed = custom.maxSpeed || base.maxSpeed;
+    state.maxRpm = base.maxRpm;
+    state.fuel = custom.fuel ?? base.fuel;
+    state.temp = custom.temp ?? base.temp;
+    state.odo = custom.odo ?? base.odo;
+    state.warnings = Object.assign({}, base.warnings, custom.warnings || {});
+    state.speed = 0;
+    state.rpm = state.engineOn ? 0.85 : 0;
+    state.gear = "P";
+    state.manualGear = 1;
+
+    document.documentElement.style.setProperty("--accent", state.accent);
+    document.getElementById("activeCarName").textContent = base.name;
+    document.getElementById("activeCarSpec").textContent = base.spec;
+
+    accentColorInput.value = state.accent;
+    maxSpeedInput.value = state.maxSpeed;
+    fuelSetInput.value = state.fuel;
+    tempSetInput.value = state.temp;
+
+    syncCustomizerLabels();
+    renderWarningToggles();
+    renderWarningsBar();
+  }
+
+  function syncCustomizerLabels() {
+    document.getElementById("maxSpeedVal").textContent = state.maxSpeed + " km/h";
+    document.getElementById("fuelSetVal").textContent = state.fuel + "%";
+    document.getElementById("tempSetVal").textContent = state.temp + "°C";
+  }
+
+  function renderWarningToggles() {
+    const box = document.getElementById("warningToggles");
+    box.innerHTML = "";
+    WARN_ITEMS.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isOn = !!state.warnings[item.key];
+      btn.className = "toggle-chip" + (isOn ? " on" : "");
+      btn.textContent = (isOn ? "✓ " : "") + item.label;
+      btn.onclick = () => {
+        state.warnings[item.key] = !state.warnings[item.key];
+        renderWarningToggles();
+        renderWarningsBar();
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderWarningsBar() {
+    WARN_ITEMS.forEach(item => {
+      const el = document.getElementById("w-" + item.key);
+      if (!el) return;
+      const autoLowFuel = state.fuel <= 15;
+      const active = !!state.warnings[item.key] || (item.key === "fuel" && autoLowFuel);
+      el.classList.toggle("active", active);
+    });
+  }
+
+  function saveCurrentCarConfig() {
+    const base = CARS[state.carIndex];
+    savedConfigs[base.id] = {
+      accent: state.accent,
+      maxSpeed: state.maxSpeed,
+      fuel: state.fuel,
+      temp: state.temp,
+      odo: state.odo,
+      warnings: Object.assign({}, state.warnings)
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedConfigs));
+    alert("تم حفظ إعدادات " + base.name);
+  }
+
+  function resetCurrentCarConfig() {
+    const base = CARS[state.carIndex];
+    delete savedConfigs[base.id];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedConfigs));
+    loadCar(state.carIndex);
+  }
+
+  function setGear(g) {
+    state.gear = g;
+    if (g === "D") {
+      document.getElementById("gearDisplay").textContent = "D" + state.manualGear;
+    } else {
+      document.getElementById("gearDisplay").textContent = g;
+    }
+  }
+
+  function shiftManual(delta) {
+    state.gear = "D";
+    state.manualGear = Math.min(8, Math.max(1, state.manualGear + delta));
+    document.getElementById("gearDisplay").textContent = "D" + state.manualGear;
+  }
+
+  function drawGauge(canvasId, value, maxVal, labelSuffix) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h - 18;
+    const r = 95;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const startAngle = Math.PI;
+    const endAngle = Math.PI * 2;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, startAngle, endAngle);
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 14;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    const ratio = Math.max(0, Math.min(1, value / maxVal));
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, startAngle, startAngle + (endAngle - startAngle) * ratio);
+    ctx.strokeStyle = state.accent;
+    ctx.lineWidth = 14;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    const needleAngle = startAngle + (endAngle - startAngle) * ratio;
+    const nx = cx + Math.cos(needleAngle) * (r - 12);
+    const ny = cy + Math.sin(needleAngle) * (r - 12);
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(nx, ny);
+    ctx.strokeStyle = "#f97316";
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+
+    ctx.fillStyle = "#9aa7bd";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("0" + labelSuffix, cx - r + 8, cy + 14);
+    ctx.fillText(maxVal + labelSuffix, cx + r - 12, cy + 14);
+  }
+
+  function tick() {
+    const t = state.throttle / 100;
+    const b = state.brake / 100;
+
+    if (!state.engineOn) {
+      state.rpm += (0 - state.rpm) * 0.12;
+      state.speed += (0 - state.speed) * 0.12;
+    } else {
+      const canMove = (state.gear === "D" || state.gear === "R");
+      let targetRpm = 0.85 + t * (state.maxRpm - 1.2);
+      if (!canMove) {
+        targetRpm = 0.85 + t * 4.5;
+        state.speed += (0 - state.speed) * 0.14;
+      } else {
+        const accelPower = (t * 2.8 - b * 4.2) / Math.max(1, state.manualGear * 0.35);
+        state.speed = Math.max(0, Math.min(state.maxSpeed, state.speed + accelPower));
+        const gearFactor = 1.2 + (state.speed / state.maxSpeed) * (state.maxRpm - 2.2);
+        targetRpm = Math.max(0.9, Math.min(state.maxRpm, gearFactor + t * 1.4));
+      }
+      state.rpm += (targetRpm - state.rpm) * 0.14;
+      state.odo += (state.speed / 3600) * 0.05;
+    }
+
+    document.getElementById("rpmText").textContent = state.rpm.toFixed(1);
+    document.getElementById("speedText").textContent = Math.round(state.speed);
+    document.getElementById("tempDisplay").textContent = state.temp + "°C";
+    document.getElementById("fuelDisplay").textContent = Math.round(state.fuel) + "%";
+    document.getElementById("odoDisplay").textContent = Math.round(state.odo).toLocaleString() + " km";
+
+    drawGauge("rpmCanvas", state.rpm, state.maxRpm, "");
+    drawGauge("speedCanvas", state.speed, state.maxSpeed, "");
+
+    requestAnimationFrame(tick);
+  }
+
+  carSelect.addEventListener("change", e => loadCar(Number(e.target.value)));
+
+  toggleCustomBtn.addEventListener("click", () => {
+    customizerPanel.classList.toggle("hidden");
+  });
+
+  engineBtn.addEventListener("click", () => {
+    state.engineOn = !state.engineOn;
+    engineBtn.textContent = state.engineOn ? "إطفاء المحرك" : "تشغيل المحرك";
+  });
+
+  throttleInput.addEventListener("input", e => {
+    state.throttle = Number(e.target.value);
+    document.getElementById("throttleVal").textContent = state.throttle + "%";
+  });
+
+  brakeInput.addEventListener("input", e => {
+    state.brake = Number(e.target.value);
+    document.getElementById("brakeVal").textContent = state.brake + "%";
+  });
+
+  accentColorInput.addEventListener("input", e => {
+    state.accent = e.target.value;
+    document.documentElement.style.setProperty("--accent", state.accent);
+  });
+
+  maxSpeedInput.addEventListener("input", e => {
+    state.maxSpeed = Number(e.target.value);
+    syncCustomizerLabels();
+  });
+
+  fuelSetInput.addEventListener("input", e => {
+    state.fuel = Number(e.target.value);
+    syncCustomizerLabels();
+    renderWarningsBar();
+  });
+
+  tempSetInput.addEventListener("input", e => {
+    state.temp = Number(e.target.value);
+    syncCustomizerLabels();
+  });
+
+  initCarsDropdown();
+  loadCar(0);
+  tick();
+</script>
+</body>
+</html>
