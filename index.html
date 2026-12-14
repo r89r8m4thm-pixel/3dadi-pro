@@ -4,8 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>3DADI Pro — محاكي الطبلون التفاعلي</title>
-<style>
-  :root {
+  <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png.jpg">
+<style> 
+
+:root {
     --bg: #070a10;
     --panel: #101622;
     --panel-2: #161f30;
@@ -784,6 +787,11 @@
   initCarsDropdown();
   loadCar(0);
   tick();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
 </script>
 </body>
 </html>
